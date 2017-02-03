@@ -7,17 +7,20 @@ init_daemon_domain(hiccupd)
 # Allow hiccupd to use Binder IPC
 binder_use(hiccupd)
 
+# Mark hiccupd as a Binder service domain
+binder_service(hiccupd)
+
 # Allow apps to interact with hiccupd
 binder_call(hiccupd, platform_app)
 binder_call(platform_app, hiccupd)
 binder_call(hiccupd, system_app)
 binder_call(system_app, hiccupd)
 
+# Allow platform apps to find hiccup_service
+allow platform_app { hiccupd_service }:service_manager find;
+
 # Allow access to Permission Controller in System Server
 binder_call(hiccupd, system_server)
-
-# Mark hiccupd as a Binder service domain
-binder_service(hiccupd)
 
 # Allow hiccupd to be registered with service manager
 allow hiccupd hiccupd_service:service_manager add;
