@@ -39,6 +39,10 @@ allow hiccup_app {
 allow hiccup_app hiccup_prop:dir search;
 allow hiccup_app hiccup_prop:file r_file_perms;
 
+# Allow hiccup_app to read files in /persist
+allow hiccup_app persist_file:dir r_dir_perms;
+allow hiccup_app persist_file:file r_file_perms;
+
 # Allow access to Permission Controller in System Server
 binder_call(hiccupd, system_server)
 
