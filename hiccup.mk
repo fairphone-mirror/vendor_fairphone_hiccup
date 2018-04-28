@@ -5,7 +5,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     persist.fp.hiccup.logging=0
 
 PRODUCT_COPY_FILES= \
-    $(HICCUP_FRAMEWORK_DIR)/init.fp.hiccup.rc:root/init.fp.hiccup.rc \
+    $(HICCUP_FRAMEWORK_DIR)/init.fp.hiccup.rc:system/etc/init/init.fp.hiccup.rc \
     $(HICCUP_FRAMEWORK_DIR)/frameworks/com.fairphone.hiccup.xml:system/etc/permissions/com.fairphone.hiccup.xml
 
 # Hiccup specific SELinux policy variable definitions
