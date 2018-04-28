@@ -68,3 +68,8 @@ allow hiccupd hiccup_file:dir search;
 allow hiccupd cache_file:dir create_dir_perms;
 allow hiccupd cache_file:file create_file_perms;
 allow hiccupd cache_file:file rw_file_perms;
+
+# Allow reading of files in /proc
+#  - /proc/sys/kernel/boot_reason and
+#  - /proc/sys/qpnp-power-on/pon_reason
+allow hiccupd proc:file r_file_perms;
