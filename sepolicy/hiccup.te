@@ -51,6 +51,7 @@ allow hiccupd hiccupd_service:service_manager add;
 
 # Allow hiccupd to execute commands
 allow hiccupd shell_exec:file rx_file_perms;
+allow hiccupd toolbox_exec:file rx_file_perms;
 allow hiccupd system_file:file rx_file_perms;
 
 # Allow hiccupd to set properties
