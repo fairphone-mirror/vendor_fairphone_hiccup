@@ -33,6 +33,7 @@ allow hiccup_app {
     input_service
     network_management_service
     surfaceflinger_service
+    textservices_service
     user_service
 }:service_manager find;
 
