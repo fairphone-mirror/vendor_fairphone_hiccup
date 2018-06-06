@@ -30,6 +30,7 @@ allow hiccup_app {
     graphicsstats_service
     hiccupd_service
     input_method_service
+    input_service
     network_management_service
     surfaceflinger_service
     user_service
