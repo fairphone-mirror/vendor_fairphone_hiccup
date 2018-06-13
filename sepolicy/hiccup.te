@@ -26,6 +26,7 @@ allow hiccup_app {
     activity_service
     audio_service
     connectivity_service
+    content_service
     display_service
     graphicsstats_service
     hiccupd_service
