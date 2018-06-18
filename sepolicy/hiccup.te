@@ -22,20 +22,9 @@ binder_call(system_app, hiccupd)
 
 # Allow hiccup_app to find services
 allow hiccup_app {
-    accessibility_service
-    activity_service
-    audio_service
-    connectivity_service
-    content_service
-    display_service
-    graphicsstats_service
+    app_api_service
     hiccupd_service
-    input_method_service
-    input_service
-    network_management_service
     surfaceflinger_service
-    textservices_service
-    user_service
 }:service_manager find;
 
 # Allow hiccup_app to read persist.fp.hiccup.* properties
