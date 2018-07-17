@@ -1,8 +1,11 @@
 HICCUP_FRAMEWORK_DIR := vendor/fairphone/hiccup/
 
+# Force enable Hiccup: Set ro.hiccup.force_enable to 1 to force enable Hiccup. Set
+# to 0 to let the user enable/disable Hiccup.
 PRODUCT_PROPERTY_OVERRIDES += \
     persist.fp.hiccup.present=1 \
-    persist.fp.hiccup.logging=0
+    persist.fp.hiccup.logging=0 \
+    ro.fp.hiccup.force_enable=0
 
 PRODUCT_COPY_FILES= \
     $(HICCUP_FRAMEWORK_DIR)/init.fp.hiccup.rc:system/etc/init/init.fp.hiccup.rc \
