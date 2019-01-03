@@ -65,4 +65,5 @@ allow hiccup_app cache_file:file r_file_perms;
 # Allow reading of files in /proc
 #  - /proc/sys/kernel/boot_reason and
 #  - /proc/sys/qpnp-power-on/pon_reason
+#  - /proc/sys/qpnp-power-on/poff_reason
 allow hiccupd proc:file r_file_perms;

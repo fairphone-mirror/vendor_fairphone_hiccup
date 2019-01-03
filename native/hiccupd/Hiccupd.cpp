@@ -144,7 +144,7 @@ String16 Hiccupd::getPowerOnReason() {
 
 String16 Hiccupd::getPowerOffReason() {
   String16 ret;
-  int power_reason = readIntFromFile("/proc/sys/qpnp-power-on/pon_reason");
+  int power_reason = readIntFromFile("/proc/sys/qpnp-power-on/poff_reason");
   switch (power_reason) {
     case 0:  ret = String16("(0) Triggered from SOFT (Software)"); break;
     case 1:  ret = String16("(1) Triggered from PS_HOLD (PS_HOLD/MSM controlled shutdown)"); break;
