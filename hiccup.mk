@@ -1,4 +1,4 @@
-HICCUP_FRAMEWORK_DIR := vendor/fairphone/hiccup/
+HICCUP_FRAMEWORK_DIR := vendor/fairphone/hiccup
 
 # Force enable Hiccup: Set ro.hiccup.force_enable to 1 to force enable Hiccup. Set
 # to 0 to let the user enable/disable Hiccup.
@@ -14,14 +14,6 @@ PRODUCT_COPY_FILES= \
 # Hiccup specific SELinux policy variable definitions
 BOARD_SEPOLICY_DIRS += \
     $(HICCUP_FRAMEWORK_DIR)/sepolicy
-
-BOARD_SEPOLICY_UNION += \
-    property_contexts \
-    property.te \
-    service_contexts \
-    service.te \
-    file_contexts \
-    hiccup.te \
 
 PRODUCT_PACKAGES += \
     com.fairphone.hiccup \

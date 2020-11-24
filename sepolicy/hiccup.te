@@ -52,7 +52,6 @@ allow hiccupd property_socket:sock_file write;
 allow hiccupd init:unix_stream_socket connectto;
 
 #allow reading and writing log files
-allow hiccupd self:capability { dac_override };
 allow hiccupd hiccup_file:file rw_file_perms;
 allow hiccupd hiccup_file:file create_file_perms;
 allow hiccupd hiccup_file:dir rw_dir_perms;
