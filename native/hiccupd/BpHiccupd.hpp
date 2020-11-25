@@ -7,11 +7,7 @@ class BpHiccupd : public BpInterface<IHiccupd> {
     BpHiccupd(const sp<IBinder>& impl) : BpInterface<IHiccupd>(impl) {
       ALOGD("BpHiccupd::BpHiccupd()");
     }
-    Vector<LogFile> *getLogs();
     Vector<LogFile> *getLastKmsg();
-    status_t cleanLogs();
-    status_t startLogging();
-    status_t stopLogging();
     String16 getBootReason();
     String16 getPowerOnReason();
     String16 getPowerOffReason();

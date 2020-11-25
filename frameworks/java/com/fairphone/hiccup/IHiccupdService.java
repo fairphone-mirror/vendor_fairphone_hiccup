@@ -49,32 +49,6 @@ public interface IHiccupdService extends IInterface {
         return DESCRIPTOR;
       }
 
-      public List<LogFile> getLogs() throws RemoteException {
-        Parcel _data = Parcel.obtain();
-        Parcel _reply = Parcel.obtain();
-        ArrayList<LogFile> logFiles = null;
-        try {
-          _data.writeInterfaceToken(DESCRIPTOR);
-          mRemote.transact(Stub.TRANSACTION_get_logs, _data, _reply, 0);
-          int nLogFiles = _reply.readInt();
-          logFiles = new ArrayList<LogFile>(nLogFiles);
-          for (int i = 0; i < nLogFiles ; i++ ) {
-            String fileName = _reply.readString();
-            if(fileName == null) {
-              fileName="UNKNOWN_FILE";
-            }
-            ParcelFileDescriptor pfd = _reply.readFileDescriptor();
-            FileDescriptor fileDescriptor = (pfd != null)?pfd.getFileDescriptor():null;
-
-            logFiles.add(new LogFile(fileName, fileDescriptor));
-          }
-        } finally {
-          _reply.recycle();
-          _data.recycle();
-        }
-        return logFiles;
-      }
-
       public List<LogFile> getLastKmsg() throws RemoteException {
         Parcel _data = Parcel.obtain();
         Parcel _reply = Parcel.obtain();
@@ -98,42 +72,6 @@ public interface IHiccupdService extends IInterface {
           _data.recycle();
         }
         return logFiles;
-      }
-
-      public void cleanLogs() throws RemoteException {
-        Parcel _data = Parcel.obtain();
-        Parcel _reply = Parcel.obtain();
-        try {
-          _data.writeInterfaceToken(DESCRIPTOR);
-          mRemote.transact(Stub.TRANSACTION_clean_logs, _data, _reply, 0);
-        } finally {
-          _reply.recycle();
-          _data.recycle();
-        }
-      }
-
-      public void startLogging() throws RemoteException {
-        Parcel _data = Parcel.obtain();
-        Parcel _reply = Parcel.obtain();
-        try {
-          _data.writeInterfaceToken(DESCRIPTOR);
-          mRemote.transact(Stub.TRANSACTION_start_logging, _data, _reply, 0);
-        } finally {
-          _reply.recycle();
-          _data.recycle();
-        }
-      }
-
-      public void stopLogging() throws RemoteException {
-        Parcel _data = Parcel.obtain();
-        Parcel _reply = Parcel.obtain();
-        try {
-          _data.writeInterfaceToken(DESCRIPTOR);
-          mRemote.transact(Stub.TRANSACTION_stop_logging, _data, _reply, 0);
-        } finally {
-          _reply.recycle();
-          _data.recycle();
-        }
       }
 
       public String getBootReason() throws RemoteException {
@@ -191,15 +129,11 @@ public interface IHiccupdService extends IInterface {
 
     private static final String DESCRIPTOR = "com.fairphone.IHiccupd";
 
-    static final int TRANSACTION_get_logs            = IBinder.FIRST_CALL_TRANSACTION + 0;
-    static final int TRANSACTION_clean_logs          = IBinder.FIRST_CALL_TRANSACTION + 1;
-    static final int TRANSACTION_start_logging       = IBinder.FIRST_CALL_TRANSACTION + 2;
-    static final int TRANSACTION_stop_logging        = IBinder.FIRST_CALL_TRANSACTION + 3;
-    static final int TRANSACTION_get_bootreason      = IBinder.FIRST_CALL_TRANSACTION + 4;
-    static final int TRANSACTION_get_poweronreason   = IBinder.FIRST_CALL_TRANSACTION + 5;
-    static final int TRANSACTION_get_poweroffreason  = IBinder.FIRST_CALL_TRANSACTION + 6;
-    static final int TRANSACTION_get_last_kmesg      = IBinder.FIRST_CALL_TRANSACTION + 7;
-    static final int TRANSACTION_get_api_version     = IBinder.FIRST_CALL_TRANSACTION + 8;
+    static final int TRANSACTION_get_bootreason      = IBinder.FIRST_CALL_TRANSACTION + 0;
+    static final int TRANSACTION_get_poweronreason   = IBinder.FIRST_CALL_TRANSACTION + 1;
+    static final int TRANSACTION_get_poweroffreason  = IBinder.FIRST_CALL_TRANSACTION + 2;
+    static final int TRANSACTION_get_last_kmesg      = IBinder.FIRST_CALL_TRANSACTION + 3;
+    static final int TRANSACTION_get_api_version     = IBinder.FIRST_CALL_TRANSACTION + 4;
 
     /**
     * Cast an IBinder object into an IHiccupdService interface, generating
@@ -238,11 +172,7 @@ public interface IHiccupdService extends IInterface {
     }
   }
 
-  public List<LogFile> getLogs() throws RemoteException;
   public List<LogFile> getLastKmsg() throws RemoteException;
-  public void cleanLogs() throws RemoteException;
-  public void startLogging() throws RemoteException;
-  public void stopLogging() throws RemoteException;
   public String getBootReason() throws RemoteException;
   public String getPowerOnReason() throws RemoteException;
   public String getPowerOffReason() throws RemoteException;

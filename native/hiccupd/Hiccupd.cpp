@@ -11,11 +11,7 @@ using namespace android;
 using namespace hiccup;
 
 class Hiccupd:public BnHiccupd {
-  Vector<LogFile> *getLogs();
   Vector<LogFile> *getLastKmsg();
-  status_t cleanLogs();
-  status_t startLogging();
-  status_t stopLogging();
   String16 getBootReason();
   String16 getPowerOnReason();
   String16 getPowerOffReason();
@@ -47,48 +43,6 @@ out:
   globfree(&globres);
   system("rm -rf /cache/hiccup/");
   return v;
-}
-
-Vector<LogFile> *Hiccupd::getLogs() {
-  Vector<LogFile> *v = new Vector<LogFile>();
-
-  /* make local copy of logs */
-  system("rm -rf /cache/hiccup");
-  system("mkdir -p /cache/hiccup");
-  system("cp /data/hiccup/logcat* /cache/hiccup/");
-  system("cp /proc/last_kmsg /cache/hiccup/_last_kmsg");
-
-  glob_t globres;
-  if ( glob("/cache/hiccup/*", 0, NULL, &globres) == !OK) {
-    return NULL;
-  }
-
-  for(unsigned int i=0;i<globres.gl_pathc;++i){
-    int fd;
-    if ( (fd= open(globres.gl_pathv[i], O_RDONLY)) >= 0 ) {
-      v->push_back(LogFile(globres.gl_pathv[i], fd));
-    }
-  }
-
-out:
-  globfree(&globres);
-  system("rm -rf /cache/hiccup/");
-  return v;
-}
-
-status_t Hiccupd::cleanLogs() {
-  system("rm -rf /data/hiccup/*");
-  return OK;
-}
-
-status_t Hiccupd::startLogging() {
-  system("setprop persist.fp.hiccup.logging 1");
-  return OK;
-}
-
-status_t Hiccupd::stopLogging() {
-  system("setprop persist.fp.hiccup.logging 0");
-  return OK;
 }
 
 #define BUF_SIZE 16

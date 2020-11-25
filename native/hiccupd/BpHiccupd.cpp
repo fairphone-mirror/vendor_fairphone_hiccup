@@ -31,41 +31,6 @@ Vector<LogFile> *BpHiccupd::getLastKmsg() {
   return v;
 }
 
-Vector<LogFile> *BpHiccupd::getLogs() {
-  Parcel data, reply;
-  data.writeInterfaceToken(String16(HICCUPD_INTERFACE_NAME));
-  Vector<LogFile> *v = new Vector<LogFile>();
-  int ret = remote()->transact(GET_LOGS, data, &reply);
-  int num_logs = reply.readInt32();
-  for (int i = 0; i < num_logs; i++) {
-    String16 path = reply.readString16();
-    int fd = dup(reply.readFileDescriptor());
-    v->push_back(LogFile(path,fd));
-  }
-  return v;
-}
-
-status_t BpHiccupd::cleanLogs() {
-  Parcel data, reply;
-  data.writeInterfaceToken(String16(HICCUPD_INTERFACE_NAME));
-  int ret = remote()->transact(CLEAN_LOGS, data, &reply);
-  return ret;
-}
-
-status_t BpHiccupd::startLogging() {
-  Parcel data, reply;
-  data.writeInterfaceToken(String16(HICCUPD_INTERFACE_NAME));
-  int ret = remote()->transact(START_LOGGING, data, &reply);
-  return ret;
-}
-
-status_t BpHiccupd::stopLogging() {
-  Parcel data, reply;
-  data.writeInterfaceToken(String16(HICCUPD_INTERFACE_NAME));
-  int ret = remote()->transact(STOP_LOGGING, data, &reply);
-  return ret;
-}
-
 String16 BpHiccupd::getBootReason() {
   Parcel data, reply;
   data.writeInterfaceToken(String16(HICCUPD_INTERFACE_NAME));

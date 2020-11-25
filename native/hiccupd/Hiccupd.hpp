@@ -41,22 +41,14 @@ public:
 class IHiccupd : public IInterface {
     public:
         enum {
-            GET_LOGS   = IBinder::FIRST_CALL_TRANSACTION,
-            CLEAN_LOGS,
-            START_LOGGING,
-            STOP_LOGGING,
-            GET_BOOTREASON,
+            GET_BOOTREASON = IBinder::FIRST_CALL_TRANSACTION,
             GET_POWERONREASON,
             GET_POWEROFFREASON,
             GET_LAST_KMESG,
             GET_API_VERSION,
         };
 
-        virtual Vector<LogFile> *getLogs()     = 0;
         virtual Vector<LogFile> *getLastKmsg() = 0;
-        virtual status_t cleanLogs()           = 0;
-        virtual status_t startLogging()        = 0;
-        virtual status_t stopLogging()         = 0;
         virtual String16 getBootReason()       = 0;
         virtual String16 getPowerOnReason()    = 0;
         virtual String16 getPowerOffReason()   = 0;

@@ -22,13 +22,6 @@ status_t BnHiccupd::onTransact(uint32_t code, const Parcel& data, Parcel* reply,
   Vector<LogFile> *v =NULL;
   String16 bootreason;
   switch(code) {
-    case GET_LOGS:
-      v = getLogs();
-      if (v != NULL) {
-        ret = sendLogFiles(v, reply);
-        delete v;
-      }
-      return ret;
     case GET_LAST_KMESG:
       v = getLastKmsg();
       if (v != NULL) {
@@ -36,12 +29,6 @@ status_t BnHiccupd::onTransact(uint32_t code, const Parcel& data, Parcel* reply,
         delete v;
       }
       return ret;
-    case CLEAN_LOGS:
-      return cleanLogs();
-    case START_LOGGING:
-      return startLogging();
-    case STOP_LOGGING:
-      return stopLogging();
     case GET_BOOTREASON:
       bootreason= getBootReason();
       ret = reply->writeString16(bootreason);

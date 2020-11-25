@@ -24,45 +24,12 @@ public class HiccupdService {
     return new HiccupdService(HiccupdService);
   }
 
-  public List<LogFile> getLogs() {
-    try {
-      return mBinder.getLogs();
-    } catch (RemoteException e) {
-      Log.w(TAG, "Cannot connect to Hiccupd Service", e);
-      return null;
-    }
-  }
-
   public List<LogFile> getLastKmsg() {
     try {
       return mBinder.getLastKmsg();
     } catch (RemoteException e) {
       Log.w(TAG, "Cannot connect to Hiccupd Service", e);
       return null;
-    }
-  }
-
-  public void cleanLogs() {
-    try {
-      mBinder.cleanLogs();
-    } catch (RemoteException e) {
-      Log.e(TAG, "Cannot connect to Hiccupd Service", e);
-    }
-  }
-
-  public void startLogging() {
-    try {
-      mBinder.startLogging();
-    } catch (RemoteException e) {
-      Log.e(TAG, "Cannot connect to Hiccupd Service", e);
-    }
-  }
-
-  public void stopLogging() {
-    try {
-       mBinder.stopLogging();
-    } catch (RemoteException e) {
-      Log.e(TAG, "Cannot connect to Hiccupd Service", e);
     }
   }
 
