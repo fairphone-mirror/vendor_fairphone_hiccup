@@ -1,4 +1,4 @@
 service hiccupd /system/bin/hiccupd
   class core
   user root
-  group system
+  group system cache log
