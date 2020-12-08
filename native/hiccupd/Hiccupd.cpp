@@ -1,11 +1,14 @@
+#define LOG_TAG "Hiccupd"
+
 #include "BnHiccupd.hpp"
+#include <cerrno>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include <sys/stat.h>
 #include <fcntl.h>
-#include <glob.h>
 #include <binder/IPCThreadState.h>
+#include <log/log.h>
 
 using namespace android;
 using namespace hiccup;
@@ -25,22 +28,17 @@ Vector<LogFile> *Hiccupd::getLastKmsg() {
   /* make local copy of logs */
   system("rm -rf /cache/hiccup");
   system("mkdir -p /cache/hiccup");
-  system("cp /proc/last_kmsg /cache/hiccup/");
+  const std::string logFileName = "/cache/hiccup/last_kmsg";
+  system(("cp /proc/last_kmsg " + logFileName).c_str());
 
-  glob_t globres;
-  if ( glob("/cache/hiccup/*", 0, NULL, &globres) == !OK) {
-    return NULL;
+  const int fd = open(logFileName.c_str(), O_RDONLY);
+  if (fd >= 0) {
+    v->push_back(LogFile(String16(logFileName.c_str()), fd));
+  } else {
+    ALOGE("Failure opening the cached log file %s: Error %s (%i)",
+      logFileName.c_str(), strerror(errno), errno);
   }
 
-  for(unsigned int i=0;i<globres.gl_pathc;++i){
-    int fd;
-    if ( (fd= open(globres.gl_pathv[i], O_RDONLY)) >= 0 ) {
-      v->push_back(LogFile(globres.gl_pathv[i], fd));
-    }
-  }
-
-out:
-  globfree(&globres);
   system("rm -rf /cache/hiccup/");
   return v;
 }
