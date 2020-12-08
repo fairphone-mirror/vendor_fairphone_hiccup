@@ -1,14 +1,28 @@
-#pragma once
 /*
- * Author: Dirk Vogt <dirk@fairphone.com>
+ * Copyright (c) 2016-2020 Fairphone B.V.
  *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#pragma once
+
+/*
  * Hiccup deamon
  *
  * This deamon is the priviledged part of hiccup and exports the logcat files
  * and last_kmsg to the unpriviledged java service.
  */
 
-#include <stdlib.h>
+#include <cstdint>
 
 #include <utils/RefBase.h>
 #include <utils/Log.h>
@@ -19,8 +33,6 @@
 #include <binder/Parcel.h>
 #include <binder/ProcessState.h>
 #include <binder/IServiceManager.h>
-
-#define LOGTAG "Hiccupd"
 
 using namespace android;
 
@@ -55,8 +67,7 @@ class IHiccupd : public IInterface {
         virtual int32_t  getApiVersion()       = 0;
 
         // prepares the logs for the caller
-        DECLARE_META_INTERFACE(Hiccupd);
-    private:
+        DECLARE_META_INTERFACE(Hiccupd)
 };
 
 } /* namespace hiccup */

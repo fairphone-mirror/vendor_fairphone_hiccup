@@ -1,10 +1,28 @@
+/*
+ * Copyright (c) 2016-2020 Fairphone B.V.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #define LOG_TAG "Hiccupd"
 
 #include "BnHiccupd.hpp"
 #include <cerrno>
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstdio>
+#include <cstdlib>
+#include <memory>
+#include <string>
 
+#include <android-base/file.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <binder/IPCThreadState.h>
@@ -13,7 +31,7 @@
 using namespace android;
 using namespace hiccup;
 
-class Hiccupd:public BnHiccupd {
+class Hiccupd : public BnHiccupd {
   Vector<LogFile> *getLastKmsg();
   String16 getBootReason();
   String16 getPowerOnReason();
@@ -23,14 +41,13 @@ class Hiccupd:public BnHiccupd {
 };
 
 Vector<LogFile> *Hiccupd::getLastKmsg() {
-  Vector<LogFile> *v = new Vector<LogFile>();
-
   /* make local copy of logs */
   system("rm -rf /cache/hiccup");
   system("mkdir -p /cache/hiccup");
   const std::string logFileName = "/cache/hiccup/last_kmsg";
   system(("cp /proc/last_kmsg " + logFileName).c_str());
 
+  auto v = std::make_unique<Vector<LogFile>>();
   const int fd = open(logFileName.c_str(), O_RDONLY);
   if (fd >= 0) {
     v->push_back(LogFile(String16(logFileName.c_str()), fd));
@@ -40,23 +57,16 @@ Vector<LogFile> *Hiccupd::getLastKmsg() {
   }
 
   system("rm -rf /cache/hiccup/");
-  return v;
+  return v.release();
 }
 
-#define BUF_SIZE 16
 int Hiccupd::readIntFromFile(const char *fileName) {
-  int fd = open(fileName, O_RDONLY);
-  char buf[BUF_SIZE+1];
-  ssize_t bytes_read = 0;
-  int ret = -1;
-  if ( !( (fd < 0) || ( (bytes_read = read(fd,buf, BUF_SIZE) ) == 0)) ) {
-    buf[bytes_read] = 0;
-    ret = atoi(buf);
+  std::string content;
+  if (!android::base::ReadFileToString(fileName, &content)) {
+    ALOGE("Failure reading file %s", fileName);
+    return -1;
   }
-  if (fd <0) {
-    close(fd);
-  }
-  return ret;
+  return std::atoi(content.c_str());
 }
 
 String16 Hiccupd::getBootReason() {
@@ -71,7 +81,7 @@ String16 Hiccupd::getBootReason() {
     case 0x20: ret = String16("USB charger"); break;
     case 0x40: ret = String16("Wall charger"); break;
     case 0xFF: ret = String16("error reading power_on_status value"); break;
-    default:   ret = String16(String8::format("Unkown: %d", boot_reason));
+    default:   ret = String16(String8::format("Unknown: %d", boot_reason));
 
   }
   return ret;
@@ -89,7 +99,7 @@ String16 Hiccupd::getPowerOnReason() {
     case 5:  ret = String16("(5) Triggered from PON1 (secondary PMIC)"); break;
     case 6:  ret = String16("(6) Triggered from CBL (external power supply)"); break;
     case 7:  ret = String16("(7) Triggered from KPD (power key press)"); break;
-    default: ret = String16(String8::format("(%d) Unkown", power_reason));
+    default: ret = String16(String8::format("(%d) Unknown", power_reason));
   }
   return ret;
 }
@@ -114,7 +124,7 @@ String16 Hiccupd::getPowerOffReason() {
     case 13: ret = String16("(13) Triggered from UVLO (Under Voltage Lock Out)"); break;
     case 14: ret = String16("(14) Triggered from OTST3 (Overtemp)"); break;
     case 15: ret = String16("(15) Triggered from STAGE3 (Stage 3 reset)"); break;
-    default: ret = String16(String8::format("(%d) Unkown", power_reason));
+    default: ret = String16(String8::format("(%d) Unknown", power_reason));
   }
   return ret;
 }
