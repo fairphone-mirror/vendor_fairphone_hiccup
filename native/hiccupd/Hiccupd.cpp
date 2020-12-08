@@ -31,6 +31,55 @@
 using namespace android;
 using namespace hiccup;
 
+namespace {
+
+enum class BootState {
+  early,      // Early boot state -- hiccupd just started.
+  hardReset,  // Hiccup app detected one boot event -- a hard reset.
+  softReset,  // Hiccup app detected multiple boots -- a soft reset happened.
+};
+
+BootState boot_state = BootState::early;
+
+void registerHiccupAppBootTrigger() {
+  switch (boot_state) {
+    case BootState::early:
+      boot_state = BootState::hardReset;
+      break;
+    case BootState::hardReset:
+      boot_state = BootState::softReset;
+    case BootState::softReset:
+      break;
+  }
+}
+
+bool softResetOccurred() {
+  return boot_state == BootState::softReset;
+}
+
+std::string copyLastCrashKernelLogIntoCache() {
+  // For now use the same output name in both cases -- so that we don't need to
+  // adjust legacy services to understand the new filename.
+  static const std::string fileName = "/cache/hiccup/last_kmsg";
+  int result = -1;
+  if (softResetOccurred()) {
+    /* Use dmesg to dump the current kernel log */
+    result = system(("dmesg > " + fileName).c_str());
+    ALOGI("Soft reset: Sending current kernel logs (dmesg).");
+  } else {
+    result = system(("cp /proc/last_kmsg " + fileName).c_str());
+    ALOGI("Hard reset: Sending last kernel logs (/proc/last_kmsg).");
+  }
+  if (result != 0) {
+    ALOGE("Failure while copying kernel logs to cache file %s: %i",
+      fileName.c_str(), result);
+  }
+  return fileName;
+}
+
+}
+
+
 class Hiccupd : public BnHiccupd {
   Vector<LogFile> *getLastKmsg();
   String16 getBootReason();
@@ -40,12 +89,18 @@ class Hiccupd : public BnHiccupd {
   int readIntFromFile(const char *fileName);
 };
 
+/** Get kernel logs potentially related to the last crash.
+  *
+  * On hard resets, we want the last kernel logs, because they potentially
+  * contain relevant information about the reason of the crash. On soft resets,
+  * only the Android framework, but not the Linux kernel reset, so we want the
+  * current Linux kernel logs instead.
+  */
 Vector<LogFile> *Hiccupd::getLastKmsg() {
   /* make local copy of logs */
   system("rm -rf /cache/hiccup");
   system("mkdir -p /cache/hiccup");
-  const std::string logFileName = "/cache/hiccup/last_kmsg";
-  system(("cp /proc/last_kmsg " + logFileName).c_str());
+  const std::string logFileName = copyLastCrashKernelLogIntoCache();
 
   auto v = std::make_unique<Vector<LogFile>>();
   const int fd = open(logFileName.c_str(), O_RDONLY);
@@ -70,6 +125,12 @@ int Hiccupd::readIntFromFile(const char *fileName) {
 }
 
 String16 Hiccupd::getBootReason() {
+  // NOTE: This assumes that the Hiccup app will only check the boot reason once
+  // it detects a system boot, but never a second time while it is running.
+  registerHiccupAppBootTrigger();
+  if (softResetOccurred()) {
+    return String16("soft reset");
+  }
   String16 ret;
   int boot_reason = readIntFromFile("/proc/sys/kernel/boot_reason");
   switch (boot_reason) {

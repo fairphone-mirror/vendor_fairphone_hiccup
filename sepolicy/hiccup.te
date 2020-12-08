@@ -66,3 +66,7 @@ allow hiccup_app cache_file:file r_file_perms;
 #  - /proc/sys/qpnp-power-on/pon_reason
 #  - /proc/sys/qpnp-power-on/poff_reason
 allow hiccupd proc:file r_file_perms;
+
+# Allow dumping of current kernel logs with dmesg
+allow hiccupd kernel:system syslog_read;
+allow hiccupd kmsg_device:chr_file { open read };
