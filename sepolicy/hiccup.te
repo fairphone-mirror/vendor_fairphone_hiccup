@@ -28,8 +28,7 @@ allow hiccup_app {
 }:service_manager find;
 
 # Allow hiccup_app to read persist.fp.hiccup.* properties
-allow hiccup_app hiccup_prop:dir search;
-allow hiccup_app hiccup_prop:file r_file_perms;
+get_prop(hiccup_app, hiccup_prop)
 
 # Allow hiccup_app to read files in /persist
 allow hiccup_app persist_file:dir r_dir_perms;
@@ -47,18 +46,13 @@ allow hiccupd toolbox_exec:file rx_file_perms;
 allow hiccupd system_file:file rx_file_perms;
 
 # Allow hiccupd to set properties
-allow hiccupd hiccup_prop:property_service set;
-allow hiccupd property_socket:sock_file write;
-allow hiccupd init:unix_stream_socket connectto;
+set_prop(hiccupd, hiccup_prop)
 
 #allow reading and writing log files
-allow hiccupd hiccup_file:file rw_file_perms;
 allow hiccupd hiccup_file:file create_file_perms;
 allow hiccupd hiccup_file:dir rw_dir_perms;
-allow hiccupd hiccup_file:dir search;
 allow hiccupd cache_file:dir create_dir_perms;
 allow hiccupd cache_file:file create_file_perms;
-allow hiccupd cache_file:file rw_file_perms;
 allow hiccup_app cache_file:file r_file_perms;
 
 # Allow reading of files in /proc
