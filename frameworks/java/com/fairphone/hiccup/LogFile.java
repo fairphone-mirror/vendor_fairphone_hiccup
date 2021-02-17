@@ -1,17 +1,30 @@
 package com.fairphone.hiccup;
 
-import java.io.FileDescriptor;
-import java.lang.String;
+import android.os.ParcelFileDescriptor;
 
-public class LogFile {
-  private FileDescriptor fileDescriptor;
+import java.io.Closeable;
+import java.io.FileDescriptor;
+import java.io.IOException;
+
+public class LogFile implements Closeable {
+  private ParcelFileDescriptor pfd;
   private String fileName;
 
-  public LogFile(String fileName, FileDescriptor fileDescriptor) {
-    this.fileDescriptor = fileDescriptor;
+  public LogFile(String fileName, ParcelFileDescriptor pfd) {
+    this.pfd = pfd;
     this.fileName = fileName;
   }
-  
-  public FileDescriptor getFileDescriptor() {return fileDescriptor;};
-  public String getFileName() {return fileName;};
+
+  public FileDescriptor getFileDescriptor() {
+    return (pfd != null) ? pfd.getFileDescriptor() : null;
+  }
+
+  public String getFileName() {
+    return fileName;
+  }
+
+  @Override
+  public void close() throws IOException {
+    pfd.close();
+  }
 }

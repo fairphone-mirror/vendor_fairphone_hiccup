@@ -25,7 +25,6 @@ import android.os.IInterface;
 import android.os.Parcel;
 import android.os.RemoteException;
 import com.fairphone.hiccup.LogFile;
-import java.io.FileDescriptor;
 import java.util.List;
 import java.util.ArrayList;
 import android.os.ParcelFileDescriptor;
@@ -64,8 +63,7 @@ public interface IHiccupdService extends IInterface {
               fileName="UNKNOWN_FILE";
             }
             ParcelFileDescriptor pfd = _reply.readFileDescriptor();
-            FileDescriptor fileDescriptor = (pfd != null)?pfd.getFileDescriptor():null;
-            logFiles.add(new LogFile(fileName, fileDescriptor));
+            logFiles.add(new LogFile(fileName, pfd));
           }
         } finally {
           _reply.recycle();
