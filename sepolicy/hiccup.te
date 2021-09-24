@@ -2,8 +2,8 @@ type hiccup_app, domain;
 app_domain(hiccup_app)
 net_domain(hiccup_app)
 
-type hiccupd, domain;
-type hiccupd_exec, exec_type, file_type;
+type hiccupd, coredomain, domain;
+type hiccupd_exec, exec_type, system_file_type, file_type;
 
 # Allow for transition from init domain to hiccupd
 init_daemon_domain(hiccupd)
@@ -31,8 +31,8 @@ allow hiccup_app {
 get_prop(hiccup_app, hiccup_prop)
 
 # Allow hiccup_app to read files in /persist
-allow hiccup_app persist_file:dir r_dir_perms;
-allow hiccup_app persist_file:file r_file_perms;
+allow hiccup_app mnt_vendor_file:dir r_dir_perms;
+allow hiccup_app mnt_vendor_file:file r_file_perms;
 
 # Allow hiccup_app to detect if the last shutdown was clean
 get_prop(hiccup_app, shutdown_reason_prop)
